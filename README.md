@@ -153,10 +153,11 @@ The backend does three things: it makes the requests from your own IP address, i
 
 | File | What it does |
 |---|---|
-| [`local/server.py`](local/server.py) | The backend, Python 3 without packages. Adds `live.js` to the page as it serves it |
+| [`local/server.py`](local/server.py) | The backend, Python 3 without packages. Adds `weather.js` and `live.js` to the page as it serves it |
 | [`local/live.js`](local/live.js) | Turns the answers into aircraft and calls `useFlights()` |
+| [`local/weather.js`](local/weather.js) | Draws the reported weather, by changing the shaders of `tower.js` in memory |
 
-Both are outside `public/`, so `npm run deploy` never publishes them. Start the backend and open http://127.0.0.1:8080:
+All three are outside `public/`, so `npm run deploy` never publishes them. Start the backend and open http://127.0.0.1:8080:
 
 ```bash
 python3 local/server.py
@@ -170,6 +171,12 @@ SOURCE=adsb.lol EVERY=30 python3 local/server.py
 
 If you have a key for adsb.lol, put it into the environment variable `ADSB_LOL_KEY`. It stays in the backend and never reaches the browser.
 
+### Routes and weather
+
+**Routes** come from [adsbdb.com](https://www.adsbdb.com), looked up by callsign: each one once, at most one per second, kept in memory only. It is the usual route of that callsign, not the flight plan. Routes that do not fit the position of the aircraft are not shown. Private aircraft have none. The route data [may not be copied, published or put into other databases](https://github.com/mrjackwills/adsbdb#readme).
+
+**Weather** comes from the report (METAR) of Zurich airport, by way of [aviationweather.gov](https://aviationweather.gov/data/api/), asked for every 10 minutes at most. Amount and height of the clouds, wind, visibility, rain and snow are as reported. The shapes of the clouds are made up. The landscape stays the rendered picture, so there is no snow on the ground.
+
 ### Stay within the limits
 
 - **adsb.fi:** one request every 10 seconds is far below the limit. Faster gains little, because `live.js` moves the aircraft on between two answers.
@@ -180,7 +187,7 @@ If you have a key for adsb.lol, put it into the environment variable `ADSB_LOL_K
 
 ### Keep it private
 
-`server.py` only listens on `127.0.0.1`, so no other device can reach it. If it runs on a home server, open a tunnel with `ssh -L 8080:127.0.0.1:8080 you@server` and then http://127.0.0.1:8080 on your computer. adsb.fi allows personal use only: do not put its data on a public site. If you want to reach your backend from elsewhere, put a login in front of it. And keep the name and link of the service on the page, `live.js` sets both.
+`server.py` only listens on `127.0.0.1`, so no other device can reach it. If it runs on a home server, open a tunnel with `ssh -L 8080:127.0.0.1:8080 you@server` and then http://127.0.0.1:8080 on your computer. adsb.fi allows personal use only: do not put its data on a public site. The routes from adsbdb.com may not be published either, whichever service the positions come from. If you want to reach your backend from elsewhere, put a login in front of it. And keep the name and link of the service on the page, `live.js` sets both.
 
 ### Write your own feed
 
